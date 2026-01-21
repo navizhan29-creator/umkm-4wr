@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UMKM Mini 4WD</title>
+<style>
+body { font-family: Arial, sans-serif; background:#f3f4f6; margin:0 }
+header { background:#fff; padding:16px; display:flex; justify-content:space-between; align-items:center; box-shadow:0 2px 5px rgba(0,0,0,.1) }
+h1 { margin:0 }
+button { padding:8px 12px; cursor:pointer }
+.container { max-width:1000px; margin:auto; padding:16px }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:16px }
+.card { background:#fff; padding:16px; border-radius:12px; box-shadow:0 2px 5px rgba(0,0,0,.1) }
+img { max-width:100%; border-radius:8px }
+.cart-item { display:flex; justify-content:space-between; margin-bottom:8px }
+</style>
+</head>
+<body>
+
+
+<header>
+<h1>Mini 4WD Store</h1>
+<div>
+<button onclick="login()">Login</button>
+<button onclick="logout()">Logout</button>
+</div>
+</header>
+
+
+<div class="container">
+<h2>Profil UMKM</h2>
+<p>UMKM Mini 4WD menyediakan mobil Mini 4WD original untuk kolektor dan balap pemula.</p>
+
+
+<h2>Produk</h2>
+<div class="grid" id="products"></div>
+
+
+<h2>Keranjang Belanja</h2>
+<div id="cart"></div>
+<button onclick="checkout()">Checkout WhatsApp</button>
+</div>
+
+
+<script>
+let user = null;
+let products = [
+{id:1,name:"Tamiya Avante",price:250000,img:""},
+{id:2,name:"Dash-01",price:320000,img:""},
+{id:3,name:"Neo Tridagger",price:290000,img:""}
+];
+let cart = [];
+
+
+function rupiah(n){return "Rp"+n.toLocaleString("id-ID")}
+
+
+function login(){ user={name:"Pembeli"}; alert("Login berhasil") }
+function logout(){ user=null; alert("Logout") }
+
+
+function addToCart(p){
+let f = cart.find(i=>i.id===p.id);
+if(f) f.qty++;
+else cart.push({...p,qty:1});
+renderCart();
+}
+
+
+function renderProducts(){
+let el = document.getElementById("products");
+el.innerHTML="";
+products.forEach(p=>{
+el.innerHTML += `
+<div class='card'>
+<img src='${p.img || "https://via.placeholder.com/300"}'>
+<h3>${p.name}</h3>
+<p>${rupiah(p.price)}</p>
+<button onclick='addToCart(${JSON.stringify(p)})'>Tambah</button>
+</div>`;
+})
+}
+
+
+function renderCart(){
+let el = document.getElementById("cart");
+el.innerHTML="";
+cart.forEach(i=>{
+el.innerHTML+=`<div class='cart-item'><span>${i.name} (${i.qty})</span><span>${rupiah(i.price*i.qty)}</span></div>`
+})
+}
+
+
+function checkout(){
+let text = "Saya ingin memesan:%0A";
+let total=0;
+cart.forEach(i=>{ text+=`${i.name} (${i.qty})%0A`; total+=i.price*i.qty })
+text+="Total: "+rupiah(total);
+window.open("https://wa.me/6281234567890?text="+text);
+}
+
+
+renderProducts();
+</script>
+
+
+</body>
+</html>
